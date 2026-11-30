@@ -85,6 +85,7 @@ def parse_block(text):
 
         if atom.isalpha():
             exps[atom] = exps.get(atom, 0) + (power if op == "*" else -power)
+            coef *= sign
         else:
             value = float(atom) ** power * sign
             coef = coef * value if op == "*" else coef / value
