@@ -12,77 +12,99 @@ def func_format(user_input):
     return user_input
 
 
-#---------------- spliting right and left side --------------
+#---------------- splitting right and left side --------------
 
-def func_data(formated):
+def func_sides(formated):
     left, right = formated.split("=")
     return left, right
 
 
 #------------------ counting and collecting info from sides ----------------------
 
-def fun_data(side):
+def func_data(side):
+    """Takes one side as argument and returns structured output: data."""
     data = {"coeficients" : [], "variables" : [], "numbers" : []}
     coef = {"part" : [[]], "vars" : [[]]}
-            
+
+    # Splits the argument into blocks where are only the prioritised signs while calculating.
+    # Saves the data into coef, separates variables from the whole part and divides them into n lists.
     for n, element in enumerate(side.split("+", "-")):
         coef["part"][n] = element.split("")
 
-        for var in element:
+        for var in element.split(""):
             if element.isalpha():
                 coef["vars"][n].append(element)
 
-        
+
+    # The code decides whether there is only one variable and counts the coeficient if needed or if there are more.
+    # If there are more variables.
+    # The division is solved using div{"div_count"}.
+    # if the code detects a division everything afterwards will be in another div sub-dict.
+
     pairs_after_muldiv = {}
 
-    div_count = 0
-    for i in len(coef["part"]):        
+    div_var = False # Checks for division by 
+    for i in range(len(coef["part"])):        
         if len(coef["vars"][i]) <= 1:
-            numbers = {f"div{div_count}" : {"num1":[], "sign":[], "num2":[]}}
+            numbers = {"div_mul" : {"num1":[], "sign":[], "num2":[]}}
             num_switch = False
 
             for n in coef["part"][i]:
+                div_count = 0
                 if n.isdigit() or n == ".":
                     if num_switch == False:
-                        numbers[f"div{div_count}"]["num1"].append(n)
+                        numbers["div_mul"]["num1"].append(n)
                     else:
-                        numbers[f"div{div_count}"]["num2"].append(n)
+                        numbers["div_mul"]["num2"].append(n)
 
-                elif n == "*" or n == "/":
-                    if numbers[f"div{div_count}"]["num2"].join('') == '':
-                        numbers[f"div{div_count}"]["sign"] = n
-                        num_switch = True
-                    elif n == "*": 
-                        if numbers[f"div{div_count}"]["num2"].join('') == '':
-                            numbers[f"div{div_count}"]["sign"] = n
-                            num_switch = True
-                        else:
-                            float(numbers[f"div{div_count}"]["num1"].join("")) *= float(numbers[f"div{div_count}"]["num2"].join(""))
-                            numbers[f"div{div_count}"]["sign"] = '*'
-                    elif n == "/":
-                        if numbers[f"div{div_count}"]["num2"].join('') != '':
-                            float(numbers[f"div{div_count}"]["num1"].join("")) *= float(numbers[f"div{div_count}"]["num2"].join(""))
-                        div_count += 1
-                        num_switch = False
-                        # Add looping through dict to go through all ["div"]
-                        # First count everything inside ["div"]
-                        # Create decision for division -> keeping it in the undivided form (separate fun)
-                        # Returning an object, vars, coefs, pairs, easy to count with -> gauss
+                
+                if numbers["div_mul"]["num2"].join('') == '': # Checks for the first number.
+                    numbers["div_mul"]["sign"] = n
+                    num_switch = True
 
-            if div_count > 0:
-                div_amount = len(numbers)
-                for x in range(div_amount):
-                    
+                elif numbers["div_mul"]["sign"] == '/':
+                    div_count += 1
+                    for up_var in enumerate(coef["part"][i].split("/")):
+                        for s in up_var[div_count-1]:
+                            if s.isalpha():
+                                if float(numbers["num1"].join("")) % float(numbers["num2"].join("")) != 0:
+                                    
+                    float(numbers["div_mul"]["num1"].join("")) /= float(numbers["div_mul"]["num2"].join(""))
+                    numbers["div_mul"]["sign"] = n
 
-            if coef["vars"][i] == 0:
-                data["numbers"].append(float(numbers[f"div{div_count}"]["num1"].join('')))    
+                    if n == '/':
+                        div_var = True
+                    else:
+                        div_var = False
 
+                elif numbers["div_mul"]["sign"] == '*': 
+                    float(numbers["div_mul"]["num1"].join("")) *= float(numbers["div_mul"]["num2"].join(""))
+                    numbers["div_mul"]["sign"] = n
+                    if n == '/':
+                        div_var = True
+                    else:
+                        div_var = False
+
+
+                if div_var == True:
+                    if n.isalpha():
+                        coef["vars"][i][coef["vars"][i].index()] = f"/{n}"
+
+
+            # (Only 1 or 0 vars)
+            # Saves the calculations into the final dict from where it will be transfered into data dict.
+        
+            if coef["vars"][i] == '':
+                data["numbers"].append(float(numbers["div_mul"]["num1"].join('')))
             else:
                 pairs_after_muldiv[coef["vars"][i]] = float(numbers["num1"].join(''))
-
-        else:
-            # Non linear functions 100%
             
+        else:
+            pass
+
+
+
+
 
     data["coeficients"] = pairs_after_muldiv.values()
     data["variables"] = pairs_after_muldiv.keys()
