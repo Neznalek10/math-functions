@@ -4,7 +4,7 @@
 
 # ---- Replacing commonly used other operations so the computer understands ----
 
-def func_format(user_input):
+def normalize_equation(user_input):
     user_input = user_input.replace(" ", "")
     user_input = user_input.replace(":", "/")
     user_input = user_input.replace("^", "**")
@@ -14,14 +14,14 @@ def func_format(user_input):
 
 #---------------- splitting right and left side --------------
 
-def func_sides(formated):
+def split_equation_sides(formated):
     left, right = formated.split("=")
     return left, right
 
 
 #------------------ counting and collecting info from sides ----------------------
 
-def func_data(side):
+def parse_equation_side(side):
     """Takes one side as argument and returns structured output: data."""
     data = {"coeficients" : [], "variables" : [], "numbers" : []}
     coef = {"part" : [[]], "vars" : [[]]}
